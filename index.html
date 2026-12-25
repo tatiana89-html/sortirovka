@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Фабрика новогодних подарков</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; font-family: 'Comic Sans MS', 'Marker Felt', cursive, sans-serif; touch-action: none; }
+  body {
+    background: linear-gradient(180deg, #0b1d3a 0%, #1a3a6e 50%, #2d5aa0 100%);
+    color: #fff;
+    position: relative;
+  }
+
+  .forest-bg {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 22vh;
+    background-image: url('images/snowy_forest_silhouette.png');
+    background-position: bottom center;
+    background-repeat: repeat-x;
+    background-size: auto 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.85;
+  }
+  .forest-bg.fallback {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'><polygon points='0,100 0,60 20,30 40,60 60,20 80,60 100,40 120,70 140,25 160,60 180,35 200,70 220,20 240,60 260,40 280,70 300,25 320,60 340,35 360,70 380,30 400,60 400,100' fill='%231a3a6e'/><polygon points='0,100 0,75 30,50 60,75 90,45 120,75 150,55 180,80 210,45 240,75 270,55 300,80 330,50 360,75 390,55 400,75 400,100' fill='%232d5aa0' opacity='0.8'/></svg>");
+  }
+
+  .snow {
+    position: fixed; top: -50px;
+    animation: fall linear infinite;
+    pointer-events: none; z-index: 1;
+  }
+  .snow img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0.85;
+    filter: drop-shadow(0 0 3px rgba(255,255,255,0.6));
+  }
+  .snow.fallback {
+    color: #fff;
+    text-align: center;
+    line-height: 1;
+    text-shadow: 0 0 4px #fff;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    padding: 10px 15px; z-index: 10;
+    text-align: center;
+    overflow: hidden;
+  }
+  .screen.hidden { display: none; }
+  .screen.start { background: rgba(5,15,40,0.92); backdrop-filter: blur(8px); padding-top: 15px; }
+  .screen.end { background: rgba(5,15,40,0.95); backdrop-filter: blur(8px); padding-top: 10px; }
+
+  h1 {
+    font-size: clamp(1.4em, 4vw, 2.2em);
+    color: #ffd700;
+    text-shadow: 3px 3px 0 #b8860b, 0 0 15px rgba(255,215,0,0.5);
+    margin-bottom: 6px;
+  }
+  p { font-size: clamp(0.95em, 2.6vw, 1.3em); line-height: 1.3; max-width: 600px; margin-bottom: 6px; color: #e8f3ff; }
+
+  .pairs-info {
+    background: rgba(255,215,0,0.15);
+    border: 3px solid #ffd700;
+    border-radius: 14px;
+    padding: 8px 18px;
+    margin: 6px 0;
+    font-size: clamp(1em, 2.8vw, 1.4em);
+    color: #ffe9a0;
+  }
+  .pairs-info b { color: #7CFC00; font-size: 1.2em; margin: 0 4px; }
+
+  .author-link {
+    font-size: clamp(1.1em, 3.2vw, 1.6em);
+    font-weight: bold;
+    color: #ffd700;
+    text-decoration: none;
+    text-shadow: 2px 2px 0 #b8860b, 0 0 12px rgba(255,215,0,0.4);
+    border-bottom: 3px dashed #ffd700;
+    transition: all 0.3s;
+    display: inline-block;
+    margin: 5px 0 8px;
+    padding-bottom: 3px;
+  }
+  .author-link:hover {
+    color: #fff;
+    border-bottom-style: solid;
+    transform: scale(1.05);
+  }
+
+  .santa-img {
+    width: clamp(120px, 25vw, 200px);
+    height: auto;
+    margin: 3px 0;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+  }
+  .santa-fallback {
+    font-size: clamp(5em, 13vw, 9em);
+    margin: 3px 0;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+  }
+
+  .big-btn {
+    margin-top: 10px;
+    padding: 14px 45px;
+    font-size: clamp(1.3em, 3.8vw, 1.9em);
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: #fff;
+    border: 4px solid #ffd700;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    box-shadow: 0 6px 0 #145a32, 0 12px 30px rgba(0,0,0,0.5);
+    transition: transform 0.15s;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .big-btn:hover { transform: translateY(-3px); }
+  .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #145a32; }
+  .big-btn.blue {
+    background: linear-gradient(135deg, #2980b9, #3498db);
+    box-shadow: 0 6px 0 #1a5276, 0 12px 30px rgba(0,0,0,0.5);
+  }
+  .big-btn.blue:active { box-shadow: 0 2px 0 #1a5276; }
+  .big-btn.gold {
+    background: linear-gradient(135deg, #d4a017, #f1c40f);
+    color: #3a2a10;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.4);
+    box-shadow: 0 6px 0 #8b6914, 0 12px 30px rgba(0,0,0,0.5);
+  }
+  .big-btn.gold:active { box-shadow: 0 2px 0 #8b6914; }
+  .big-btn.orange {
+    background: linear-gradient(135deg, #e67e22, #f39c12);
+    box-shadow: 0 6px 0 #a04000, 0 12px 30px rgba(0,0,0,0.5);
+  }
+  .big-btn.orange:active { box-shadow: 0 2px 0 #a04000; }
+
+  .buttons-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  /* Кнопка ДОМОЙ */
+  .home-btn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    box-shadow: 0 4px 0 #1a5276, 0 6px 15px rgba(0,0,0,0.4);
+    transition: transform 0.15s;
+    padding: 0;
+  }
+  .home-btn.visible { display: flex; }
+  .home-btn:hover { transform: translateY(-3px) scale(1.05); }
+  .home-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a5276; }
+  .home-btn img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+  }
+  .home-btn .home-fallback { display: none; font-size: 1.8em; }
+  .home-btn.img-missing img { display: none; }
+  .home-btn.img-missing .home-fallback { display: inline; }
+
+  /* Игра */
+  .game {
+    position: relative;
+    width: 100%; height: 100vh;
+    display: flex; flex-direction: column;
+    z-index: 2;
+  }
+
+  .header {
+    padding: 10px 15px;
+    text-align: center;
+    z-index: 5;
+    flex: 0 0 auto;
+  }
+  .level-title { font-size: clamp(1.6em, 4.5vw, 2.4em); color: #ffd700; text-shadow: 3px 3px 0 #b8860b; margin-bottom: 3px; }
+  .level-sub { font-size: clamp(1em, 2.8vw, 1.5em); color: #cfe6ff; }
+
+  .progress { display: flex; gap: 8px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
+  .prog-gift { font-size: 1.8em; filter: grayscale(1) opacity(0.35); transition: all 0.4s; }
+  .prog-gift.done { filter: none; opacity: 1; animation: pop 0.5s; }
+  @keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.4) rotate(15deg); } 100% { transform: scale(1) rotate(0); } }
+
+  .bins {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding: 8px 20px 0;
+    gap: 20px;
+    min-height: 36vh;
+    max-height: 43vh;
+  }
+  .bin {
+    position: relative;
+    width: clamp(200px, 40vw, 320px);
+    height: clamp(200px, 38vh, 300px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    transition: transform 0.2s;
+  }
+  .bin.hover { transform: scale(1.08); }
+  .bin.correct-flash { animation: binCorrect 0.6s; }
+  @keyframes binCorrect { 0%,100% { transform: scale(1); } 30% { transform: scale(1.15); filter: brightness(1.3); } }
+  .bin.wrong-flash { animation: binWrong 0.5s; }
+  @keyframes binWrong { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-12px); } 75% { transform: translateX(12px); } }
+
+  .bin-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5));
+  }
+
+  .bin-img.fallback { display: none; }
+  .bin.fallback-box .box-css { display: flex; }
+  .box-css {
+    display: none;
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 78%;
+    border: 4px solid #ffd700;
+    border-radius: 18px;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.4), 0 14px 28px rgba(0,0,0,0.5);
+    z-index: 1;
+  }
+  .box-css.red { background: linear-gradient(135deg, #c0392b 0%, #e74c3c 50%, #c0392b 100%); }
+  .box-css.green { background: linear-gradient(135deg, #1e8449 0%, #27ae60 50%, #1e8449 100%); }
+  .box-css::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 18%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #ffd700, #ffaa00);
+  }
+  .box-css::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 18%;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, #ffd700, #ffaa00);
+  }
+
+  .bin-letter {
+    position: relative; z-index: 2;
+    font-size: clamp(4em, 12vw, 6.5em);
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 3px 3px 0 #000, 0 0 20px rgba(255,255,255,0.5);
+    background: rgba(0,0,0,0.55);
+    width: 1.25em; height: 1.25em;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 4px solid #ffd700;
+    margin-bottom: 24%;
+  }
+
+  .bin-label {
+    margin-top: 6px;
+    font-size: clamp(1em, 2.6vw, 1.4em);
+    color: #ffe9a0;
+    text-align: center;
+    position: relative;
+    z-index: 3;
+    text-shadow: 2px 2px 3px #000;
+    font-weight: bold;
+  }
+
+  .cards-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 15px 25px;
+    overflow: hidden;
+    position: relative;
+    z-index: 3;
+  }
+
+  .card {
+    position: relative;
+    background: transparent;
+    color: #3a2a10;
+    border: none;
+    border-radius: 16px;
+    padding: 0;
+    font-size: clamp(1.4em, 3.8vw, 2em);
+    font-weight: bold;
+    letter-spacing: 2px;
+    cursor: grab;
+    transition: transform 0.2s, box-shadow 0.2s;
+    touch-action: none;
+    min-width: 280px;
+    max-width: 380px;
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+  }
+
+  .card-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .card-bg.fallback { display: none; }
+  .card.fallback-tag .tag-css { display: block; }
+  .tag-css {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #fff8dc, #f4e4bc);
+    border: 4px solid #b8860b;
+    border-radius: 16px;
+    z-index: 0;
+  }
+  .tag-css::before {
+    content: "";
+    position: absolute;
+    left: 18px; top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 20px;
+    border: 3px solid #8b6914;
+    border-radius: 50%;
+    background: #0b1d3a;
+  }
+
+  .card-content {
+    position: relative;
+    z-index: 1;
+    padding: 12px 22px 12px 50px;
+    text-align: center;
+    width: 100%;
+    color: #3a2a10;
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
+  }
+
+  .card:hover { transform: translateY(-4px); }
+  .card.dragging {
+    cursor: grabbing; z-index: 100;
+    transform: scale(1.12) rotate(-2deg);
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.7));
+    transition: none; opacity: 0.95;
+  }
+  .card.correct { animation: cardCorrect 0.6s forwards; }
+  @keyframes cardCorrect {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 1; filter: drop-shadow(0 0 25px #7CFC00); }
+    100% { transform: scale(0); opacity: 0; }
+  }
+  .card.wrong { animation: cardWrong 0.5s; }
+  @keyframes cardWrong {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-15px) rotate(-4deg); }
+    40% { transform: translateX(15px) rotate(4deg); }
+    60% { transform: translateX(-9px) rotate(-2deg); }
+    80% { transform: translateX(9px) rotate(2deg); }
+  }
+  .card .blank {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.13em;
+    border-bottom: 4px dashed #b8860b;
+    margin: 0 4px;
+    vertical-align: baseline;
+    position: relative;
+    top: -3px;
+  }
+
+  /* Кнопка Подсказка — toggle */
+  .hint-btn {
+    position: fixed; bottom: 25px; right: 25px;
+    padding: 12px 26px; font-size: clamp(1.1em, 3.2vw, 1.6em);
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: #fff; border: 3px solid #fff; border-radius: 45px;
+    cursor: pointer; font-family: inherit; font-weight: bold;
+    box-shadow: 0 6px 0 #1a5276, 0 10px 20px rgba(0,0,0,0.4);
+    z-index: 50; transition: transform 0.15s, background 0.3s; text-shadow: 2px 2px 0 #000;
+    display: none;
+    align-items: center;
+    gap: 10px;
+  }
+  .hint-btn.visible { display: flex; }
+  .hint-btn.active {
+    background: linear-gradient(135deg, #e67e22, #f39c12);
+    box-shadow: 0 6px 0 #a04000, 0 10px 20px rgba(0,0,0,0.4);
+  }
+  .hint-btn:hover { transform: translateY(-3px); }
+  .hint-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1a5276; }
+
+  .hint-btn img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+  }
+  .hint-btn .wand-fallback { display: none; font-size: 1.3em; }
+  .hint-btn.img-missing img { display: none; }
+  .hint-btn.img-missing .wand-fallback { display: inline; }
+
+  .hint-toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.92); color: #ffe9a0;
+    padding: 16px 30px; border-radius: 22px; border: 3px solid #3498db;
+    font-size: clamp(1em, 2.8vw, 1.5em); z-index: 200; opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; text-align: center; max-width: 90%; line-height: 1.4;
+  }
+  .hint-toast.show { opacity: 1; }
+  .hint-toast b { color: #7CFC00; font-size: 1.1em; }
+  .hint-toast i { color: #ffd700; }
+
+  /* Overlay "Уровень пройден" */
+  .level-complete {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.88);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 15; opacity: 0; pointer-events: none;
+    transition: opacity 0.4s; text-align: center; padding: 20px;
+  }
+  .level-complete.show { opacity: 1; pointer-events: auto; }
+  .level-complete h2 { 
+    font-size: clamp(2.2em, 7vw, 4em); 
+    color: #ffd700; 
+    text-shadow: 4px 4px 0 #b8860b;
+    margin-bottom: 12px;
+  }
+  .level-complete p {
+    font-size: clamp(1.1em, 3.2vw, 1.7em);
+    color: #7CFC00;
+    margin-bottom: 18px;
+  }
+
+  /* Финальный экран — БЕЗ прокрутки, всё влезает */
+  .end-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 700px;
+    gap: 4px;
+    padding-bottom: 10px;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .final-stars {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0;
+    flex-wrap: wrap;
+    flex: 0 0 auto;
+  }
+  .final-star {
+    width: clamp(70px, 14vw, 120px);
+    height: auto;
+    filter: drop-shadow(0 0 18px rgba(255,215,0,0.9));
+    animation: starPop 0.7s ease-out forwards;
+    opacity: 0;
+  }
+  .final-star.fallback {
+    font-size: clamp(3.5em, 10vw, 6em);
+    filter: drop-shadow(0 0 18px rgba(255,215,0,0.9));
+    animation: starPop 0.7s ease-out forwards;
+    opacity: 0;
+    line-height: 1;
+  }
+  @keyframes starPop {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    60% { transform: scale(1.3) rotate(10deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .results-table {
+    background: rgba(255, 255, 255, 0.12);
+    border: 3px solid #ffd700;
+    border-radius: 12px;
+    padding: 8px 16px;
+    margin: 4px 0;
+    width: 100%; max-width: 480px;
+    flex: 0 0 auto;
+  }
+  .results-table h3 { color: #ffd700; margin-bottom: 4px; font-size: clamp(1.1em, 3.2vw, 1.6em); }
+  .results-table table { width: 100%; border-collapse: collapse; color: #fff; font-size: clamp(0.95em, 2.8vw, 1.4em); }
+  .results-table td { padding: 4px 12px; border-bottom: 2px solid rgba(255,255,255,0.2); }
+  .results-table td:last-child { text-align: right; font-weight: bold; color: #7CFC00; font-size: 1.15em; }
+  .results-table tr:last-child td { border-bottom: none; }
+
+  .stats#finalStats {
+    font-size: clamp(0.95em, 2.6vw, 1.3em);
+    color: #ffd700;
+    margin: 2px 0;
+    flex: 0 0 auto;
+  }
+
+  .adult-recommendations {
+    background: rgba(0, 0, 0, 0.5);
+    border-left: 4px solid #3498db;
+    border-radius: 10px;
+    padding: 8px 16px;
+    margin-top: 4px;
+    max-width: 580px;
+    text-align: left;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .adult-recommendations h3 { color: #3498db; margin-bottom: 4px; font-size: clamp(0.95em, 2.6vw, 1.3em); }
+  .adult-recommendations ul { padding-left: 20px; color: #e8f3ff; font-size: clamp(0.8em, 2.2vw, 1.05em); line-height: 1.3; margin: 0; }
+  .adult-recommendations li { margin-bottom: 3px; }
+  .adult-recommendations i { color: #ffd700; }
+  .adult-recommendations b { color: #fff; }
+
+  @media (max-height: 700px) {
+    .bins { min-height: 30vh; max-height: 36vh; }
+    .bin { width: clamp(170px, 36vw, 260px); height: clamp(170px, 32vh, 240px); }
+    .card { height: 115px; min-width: 250px; }
+    .hint-btn { bottom: 12px; right: 12px; padding: 10px 20px; font-size: 1em; }
+    .hint-toast { bottom: 80px; font-size: 0.95em; }
+    .final-star { width: 65px; }
+    .adult-recommendations ul { font-size: 0.75em; }
+  }
+  @media (max-height: 600px) {
+    .bins { min-height: 26vh; max-height: 30vh; }
+    .bin { width: clamp(140px, 32vw, 220px); height: clamp(140px, 28vh, 200px); }
+    .card { height: 100px; min-width: 220px; font-size: 1.2em; }
+    .adult-recommendations { display: none; }
+    .santa-img, .santa-fallback { display: none; }
+    .final-star { width: 55px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="forest-bg" id="forestBg"></div>
+
+<!-- Стартовый экран -->
+<div class="screen start" id="startScreen">
+  <h1>🎁 Фабрика подарков 🎄</h1>
+
+  <img src="images/cute_santa_claus.png" alt="Дед Мороз" class="santa-img" id="santaImg"
+       onerror="this.outerHTML='<div class=\'santa-fallback\'>🎅</div>'">
+
+  <a href="https://vk.ru/repetitor_online_nachalka" target="_blank" class="author-link">
+    Автор идеи: Заболотская Татьяна
+  </a>
+
+  <p>Дед Мороз собирает подарки, но слова на этикетках написаны с пропуском!</p>
+  <p>Перетащи слово на нужный подарок — с той буквой, которая пропущена.</p>
+  <div class="pairs-info">
+    3 уровня — 3 пары согласных:<br>
+    <b>Д</b>–<b>Т</b> &nbsp;•&nbsp; <b>Ж</b>–<b>Ш</b> &nbsp;•&nbsp; <b>З</b>–<b>С</b>
+  </div>
+  <p style="font-size:clamp(0.9em, 2.4vw, 1.15em); color:#cfe6ff; margin: 4px 0;">💡 Если затрудняешься, нажми кнопку «Подсказка»</p>
+  <div class="buttons-row">
+    <button class="big-btn" id="startBtn" onclick="startGame(true)">🎅 Начать!</button>
+    <button class="big-btn orange" id="continueBtn" onclick="continueGame()" style="display:none;">▶️ Продолжить</button>
+  </div>
+</div>
+
+<!-- Финальный экран -->
+<div class="screen end hidden" id="endScreen">
+  <div class="end-content">
+    <h1>🎉 Все подарки упакованы!</h1>
+
+    <div class="final-stars" id="finalStars"></div>
+
+    <div class="results-table">
+      <h3>📊 Твои результаты:</h3>
+      <table>
+        <tr>
+          <td>✅ С первого раза:</td>
+          <td id="resFirstTry">0</td>
+        </tr>
+        <tr>
+          <td>💡 С подсказкой:</td>
+          <td id="resWithHint">0</td>
+        </tr>
+        <tr>
+          <td>❌ Ошибок:</td>
+          <td id="resErrors">0</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="stats" id="finalStats"></div>
+
+    <div class="adult-recommendations">
+      <h3>👨‍👩‍👧‍👦 Рекомендации для взрослого:</h3>
+      <ul>
+        <li><b>Правило:</b> чтобы проверить парную согласную в корне, измените слово так, чтобы после неё стояла гласная или «Н» (<i>дуб → дубы</i>).</li>
+        <li><b>При ошибке:</b> не давайте готовый ответ. Спросите: «Как изменить слово, чтобы буква стала слышна чётко?».</li>
+        <li><b>Закрепление:</b> после игры попросите ребёнка придумать 2–3 своих слова с такой же проверкой.</li>
+        <li><b>Мотивация:</b> хвалите за самостоятельное применение правила. Ошибка — это повод вспомнить правило.</li>
+      </ul>
+    </div>
+
+    <button class="big-btn" onclick="restartGame()">🔄 Играть ещё раз</button>
+  </div>
+</div>
+
+<!-- Overlay "Уровень пройден" -->
+<div class="level-complete" id="levelComplete">
+  <h2 id="levelCompleteText">Уровень 1 пройден!</h2>
+  <p id="levelCompletePair"></p>
+  <button class="big-btn blue" id="nextLevelBtn">ДАЛЕЕ →</button>
+</div>
+
+<!-- Игра -->
+<div class="game" id="game" style="display:none;">
+  <div class="header">
+    <div class="level-title" id="levelTitle">Уровень 1</div>
+    <div class="level-sub" id="levelSub">Парные согласные: Д – Т</div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="bins" id="bins">
+    <div class="bin" data-bin="0" id="bin0">
+      <div class="box-css red"></div>
+      <img src="images/gift_box_red.png" alt="Подарок" class="bin-img" id="binImg0"
+           onerror="this.classList.add('fallback'); document.getElementById('bin0').classList.add('fallback-box');">
+      <div class="bin-letter" id="binLetter0">Д</div>
+      <div class="bin-label" id="binLabel0">подарок с буквой Д</div>
+    </div>
+    <div class="bin" data-bin="1" id="bin1">
+      <div class="box-css green"></div>
+      <img src="images/gift_box_green.png" alt="Подарок" class="bin-img" id="binImg1"
+           onerror="this.classList.add('fallback'); document.getElementById('bin1').classList.add('fallback-box');">
+      <div class="bin-letter" id="binLetter1">Т</div>
+      <div class="bin-label" id="binLabel1">подарок с буквой Т</div>
+    </div>
+  </div>
+
+  <div class="cards-area" id="cardsArea"></div>
+
+  <button class="hint-btn" id="hintBtn" onclick="toggleHint()">
+    <img src="images/magic_wand_hint.png" alt=""
+         onerror="this.parentElement.classList.add('img-missing');">
+    <span class="wand-fallback">💡</span>
+    <span id="hintBtnText">Подсказка</span>
+  </button>
+  <div class="hint-toast" id="hintToast"></div>
+</div>
+
+<!-- Кнопка ДОМОЙ -->
+<button class="home-btn" id="homeBtn" onclick="goHome()" title="На главную">
+  <img src="images/house-1.png" alt="Домой"
+       onerror="this.parentElement.classList.add('img-missing');">
+  <span class="home-fallback">🏠</span>
+</button>
+
+<audio id="bgMusic" loop>
+  <source src="music/christmas.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const LEVELS = [
+  {
+    pair: ['Д', 'Т'],
+    title: 'Уровень 1',
+    sub: 'Парные согласные: Д – Т',
+    words: [
+      { display: 'ло..ка',  ans: 0, check: 'ло́дки' },
+      { display: 'шу..ка',  ans: 1, check: 'шу́тки' },
+      { display: 'отга..ка',ans: 0, check: 'отга́дки' },
+      { display: 'у..ка',   ans: 1, check: 'у́тки' },
+      { display: 'гря..ка', ans: 0, check: 'гря́дки' },
+      { display: 'са..',    ans: 0, check: 'са́дики' }
+    ]
+  },
+  {
+    pair: ['Ж', 'Ш'],
+    title: 'Уровень 2',
+    sub: 'Парные согласные: Ж – Ш',
+    words: [
+      { display: 'ко..а',    ans: 1, check: 'ко́шки' },  // ЗАМЕНЕНО: рожа → кожа
+      { display: 'ко..ка',   ans: 1, check: 'ко́шки' },
+      { display: 'ё..',      ans: 0, check: 'ежи́' },
+      { display: 'ду..',     ans: 1, check: 'ду́ши' },
+      { display: 'сапо..ки', ans: 0, check: 'сапожо́к' },
+      { display: 'камы..',   ans: 1, check: 'камыши́' }
+    ]
+  },
+  {
+    pair: ['З', 'С'],
+    title: 'Уровень 3',
+    sub: 'Парные согласные: З – С',
+    words: [
+      { display: 'гла..',    ans: 0, check: 'глаза́' },
+      { display: 'нё..',     ans: 1, check: 'нести́' },
+      { display: 'ука..ка',  ans: 0, check: 'ука́зки' },
+      { display: 'заку..ка', ans: 1, check: 'заку́ски' },
+      { display: 'ни..кий',  ans: 0, check: 'ни́зок' },
+      { display: 'поло..ка', ans: 1, check: 'поло́ски' }
+    ]
+  }
+];
+
+let currentLevel = 0;
+let currentWords = [];
+let solvedCount = 0;
+let stats = { firstTryCorrect: 0, correctWithHint: 0, totalErrors: 0 };
+let hintActive = false;
+let hintTimeout = null;
+let gameStarted = false;   // флаг: была ли начата игра
+let gamePaused = false;    // флаг: нажали ли ДОМОЙ во время игры
+
+let audioCtx = null;
+function beep(freq, dur, type='sine', vol=0.2) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+function sndCorrect() {
+  beep(660, 0.1); setTimeout(()=>beep(880, 0.1), 100); setTimeout(()=>beep(1100, 0.18), 200);
+}
+function sndWrong() {
+  beep(200, 0.15, 'sawtooth', 0.18); setTimeout(()=>beep(150, 0.2, 'sawtooth', 0.18), 140);
+}
+function sndLevelUp() {
+  [523, 659, 784, 1047].forEach((f,i) => setTimeout(()=>beep(f, 0.18, 'triangle', 0.25), i*120));
+}
+function sndFinish() {
+  [523, 659, 784, 1047, 1319].forEach((f,i) => setTimeout(()=>beep(f, 0.25, 'triangle', 0.3), i*140));
+}
+
+function checkImage(url, callback) {
+  const img = new Image();
+  img.onload = () => callback(true);
+  img.onerror = () => callback(false);
+  img.src = url;
+}
+
+function makeSnow() {
+  checkImage('images/snowflake_particle.png', (ok) => {
+    const flakes = ['❄','❅','❆','✦'];
+    for (let i = 0; i < 20; i++) {
+      const s = document.createElement('div');
+      s.className = 'snow';
+      const size = 35 + Math.random() * 50;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.animationDuration = (10 + Math.random()*15) + 's';
+      s.style.animationDelay = -Math.random()*10 + 's';
+      s.style.opacity = (0.4 + Math.random()*0.6).toFixed(2);
+
+      if (ok) {
+        const img = document.createElement('img');
+        img.src = 'images/snowflake_particle.png';
+        img.alt = '';
+        s.appendChild(img);
+      } else {
+        s.classList.add('fallback');
+        s.textContent = flakes[Math.floor(Math.random()*flakes.length)];
+        s.style.fontSize = size + 'px';
+      }
+
+      document.body.appendChild(s);
+    }
+  });
+}
+
+function shuffle(a) {
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderProgress() {
+  const p = document.getElementById('progress');
+  p.innerHTML = '';
+  for (let i = 0; i < currentWords.length; i++) {
+    const g = document.createElement('span');
+    g.className = 'prog-gift' + (i < solvedCount ? ' done' : '');
+    g.textContent = '🎁';
+    p.appendChild(g);
+  }
+}
+
+function loadLevel() {
+  const lv = LEVELS[currentLevel];
+  document.getElementById('levelTitle').textContent = lv.title;
+  document.getElementById('levelSub').textContent = lv.sub;
+  document.getElementById('binLetter0').textContent = lv.pair[0];
+  document.getElementById('binLetter1').textContent = lv.pair[1];
+  document.getElementById('binLabel0').textContent = 'подарок с буквой ' + lv.pair[0];
+  document.getElementById('binLabel1').textContent = 'подарок с буквой ' + lv.pair[1];
+
+  currentWords = shuffle([...lv.words]).map(w => ({...w, errors: 0}));
+  solvedCount = 0;
+  renderProgress();
+  renderCards();
+}
+
+function renderCards() {
+  const area = document.getElementById('cardsArea');
+  area.innerHTML = '';
+  currentWords.forEach((w, idx) => {
+    const c = document.createElement('div');
+    c.className = 'card';
+    c.dataset.idx = idx;
+
+    const bg = document.createElement('img');
+    bg.src = 'images/festive_name_tag.png';
+    bg.className = 'card-bg';
+    bg.alt = '';
+    bg.onerror = function() {
+      this.classList.add('fallback');
+      c.classList.add('fallback-tag');
+    };
+    c.appendChild(bg);
+
+    const tagCss = document.createElement('div');
+    tagCss.className = 'tag-css';
+    c.appendChild(tagCss);
+
+    const content = document.createElement('div');
+    content.className = 'card-content';
+
+    const parts = w.display.split('..');
+    let html = '';
+    parts.forEach((part, i) => {
+      html += part;
+      if (i < parts.length - 1) {
+        html += '<span class="blank"></span>';
+      }
+    });
+    content.innerHTML = html;
+    c.appendChild(content);
+
+    area.appendChild(c);
+    attachDrag(c);
+  });
+}
+
+let dragState = null;
+
+function attachDrag(card) {
+  card.addEventListener('pointerdown', onPointerDown);
+}
+
+function onPointerDown(e) {
+  const card = e.currentTarget;
+  if (card.classList.contains('correct')) return;
+  e.preventDefault();
+  card.setPointerCapture(e.pointerId);
+
+  const rect = card.getBoundingClientRect();
+  const startX = e.clientX;
+  const startY = e.clientY;
+
+  card.style.position = 'fixed';
+  card.style.left = rect.left + 'px';
+  card.style.top = rect.top + 'px';
+  card.style.margin = '0';
+  card.style.width = rect.width + 'px';
+  card.style.height = rect.height + 'px';
+  card.classList.add('dragging');
+
+  dragState = {
+    card,
+    pointerId: e.pointerId,
+    offsetX: startX - rect.left,
+    offsetY: startY - rect.top
+  };
+
+  card.addEventListener('pointermove', onPointerMove);
+  card.addEventListener('pointerup', onPointerUp);
+  card.addEventListener('pointercancel', onPointerUp);
+}
+
+function onPointerMove(e) {
+  if (!dragState) return;
+  e.preventDefault();
+  const x = e.clientX - dragState.offsetX;
+  const y = e.clientY - dragState.offsetY;
+  dragState.card.style.left = x + 'px';
+  dragState.card.style.top = y + 'px';
+
+  document.querySelectorAll('.bin').forEach(b => b.classList.remove('hover'));
+  const underBin = getBinUnder(e.clientX, e.clientY);
+  if (underBin) underBin.classList.add('hover');
+}
+
+function onPointerUp(e) {
+  if (!dragState) return;
+  e.preventDefault();
+  const card = dragState.card;
+  card.removeEventListener('pointermove', onPointerMove);
+  card.removeEventListener('pointerup', onPointerUp);
+  card.removeEventListener('pointercancel', onPointerUp);
+  card.classList.remove('dragging');
+  document.querySelectorAll('.bin').forEach(b => b.classList.remove('hover'));
+
+  const rect = card.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  const bin = getBinUnder(cx, cy);
+
+  if (bin) {
+    const binIdx = parseInt(bin.dataset.bin);
+    const wordIdx = parseInt(card.dataset.idx);
+    const word = currentWords[wordIdx];
+    if (word.ans === binIdx) {
+      handleCorrect(card, bin, word);
+    } else {
+      handleWrong(card, bin, word);
+    }
+  } else {
+    returnCard(card);
+  }
+  dragState = null;
+}
+
+function getBinUnder(x, y) {
+  const bins = document.querySelectorAll('.bin');
+  for (const b of bins) {
+    const r = b.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return b;
+  }
+  return null;
+}
+
+function handleCorrect(card, bin, word) {
+  sndCorrect();
+  card.classList.add('correct');
+  bin.classList.add('correct-flash');
+  setTimeout(() => bin.classList.remove('correct-flash'), 600);
+
+  const binRect = bin.getBoundingClientRect();
+  const targetX = binRect.left + binRect.width/2 - card.offsetWidth/2;
+  const targetY = binRect.top + binRect.height/2 - card.offsetHeight/2;
+  card.style.transition = 'all 0.5s ease-in';
+  card.style.left = targetX + 'px';
+  card.style.top = targetY + 'px';
+  card.style.transform = 'scale(0.3) rotate(360deg)';
+  card.style.opacity = '0';
+
+  setTimeout(() => {
+    card.remove();
+
+    if (word.errors === 0 && !hintActive) {
+      stats.firstTryCorrect++;
+    } else {
+      stats.correctWithHint++;
+    }
+
+    hintActive = false;
+    clearTimeout(hintTimeout);
+    hideHint();
+    updateHintButton();
+
+    solvedCount++;
+    renderProgress();
+    if (solvedCount >= currentWords.length) {
+      setTimeout(showLevelComplete, 700);
+    }
+  }, 500);
+}
+
+function handleWrong(card, bin, word) {
+  sndWrong();
+  word.errors++;
+  stats.totalErrors++;
+  bin.classList.add('wrong-flash');
+  setTimeout(() => bin.classList.remove('wrong-flash'), 500);
+
+  card.classList.add('wrong');
+  setTimeout(() => card.classList.remove('wrong'), 600);
+
+  returnCard(card);
+}
+
+function returnCard(card) {
+  card.style.position = '';
+  card.style.left = '';
+  card.style.top = '';
+  card.style.margin = '';
+  card.style.width = '';
+  card.style.height = '';
+  card.style.transition = '';
+  card.style.transform = '';
+  card.style.opacity = '';
+}
+
+// === ПОДСКАЗКА TOGGLE ===
+function toggleHint() {
+  const btn = document.getElementById('hintBtn');
+  if (hintActive) {
+    hintActive = false;
+    clearTimeout(hintTimeout);
+    hideHint();
+    updateHintButton();
+  } else {
+    hintActive = true;
+    showHint("💡 <b>Подсказка:</b> подбери проверочное слово, где после согласной стоит гласная или «Н».<br><i>(Например: трава → травЫ, снег → снежОк)</i>");
+    updateHintButton();
+    clearTimeout(hintTimeout);
+    hintTimeout = setTimeout(() => {
+      hintActive = false;
+      hideHint();
+      updateHintButton();
+    }, 7000);
+  }
+}
+
+function updateHintButton() {
+  const btn = document.getElementById('hintBtn');
+  const text = document.getElementById('hintBtnText');
+  if (hintActive) {
+    btn.classList.add('active');
+    text.textContent = 'Закрыть';
+  } else {
+    btn.classList.remove('active');
+    text.textContent = 'Подсказка';
+  }
+}
+
+function showHint(html) {
+  const h = document.getElementById('hintToast');
+  h.innerHTML = html;
+  h.classList.add('show');
+}
+
+function hideHint() {
+  document.getElementById('hintToast').classList.remove('show');
+}
+
+// === КНОПКА ДАЛЕЕ / К ИТОГАМ ===
+function showLevelComplete() {
+  sndLevelUp();
+  const overlay = document.getElementById('levelComplete');
+  const title = document.getElementById('levelCompleteText');
+  const pairText = document.getElementById('levelCompletePair');
+  const btn = document.getElementById('nextLevelBtn');
+
+  if (currentLevel >= LEVELS.length - 1) {
+    title.textContent = '🎉 Все уровни пройдены!';
+    pairText.textContent = 'Ты отлично справился!';
+    btn.textContent = '🏆 К ИТОГАМ';
+    btn.className = 'big-btn gold';
+    btn.onclick = finishGame;
+  } else {
+    title.textContent = '✅ Уровень ' + (currentLevel + 1) + ' пройден!';
+    pairText.textContent = 'Пара: ' + LEVELS[currentLevel].pair[0] + ' – ' + LEVELS[currentLevel].pair[1];
+    btn.textContent = 'ДАЛЕЕ →';
+    btn.className = 'big-btn blue';
+    btn.onclick = goNextLevel;
+  }
+
+  overlay.classList.add('show');
+}
+
+function goNextLevel() {
+  document.getElementById('levelComplete').classList.remove('show');
+  currentLevel++;
+  loadLevel();
+}
+
+// === КНОПКА ДОМОЙ ===
+function goHome() {
+  const music = document.getElementById('bgMusic');
+  music.pause();
+  music.currentTime = 0;
+
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('levelComplete').classList.remove('show');
+  document.getElementById('hintBtn').classList.remove('visible');
+  document.getElementById('homeBtn').classList.remove('visible');
+
+  // Скрываем подсказку
+  hintActive = false;
+  clearTimeout(hintTimeout);
+  hideHint();
+
+  // Помечаем: игра была начата и приостановлена → показать кнопку ПРОДОЛЖИТЬ
+  gamePaused = true;
+  updateStartButtons();
+
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+function updateStartButtons() {
+  const startBtn = document.getElementById('startBtn');
+  const continueBtn = document.getElementById('continueBtn');
+  if (gamePaused && gameStarted) {
+    startBtn.style.display = 'none';
+    continueBtn.style.display = 'inline-block';
+  } else {
+    startBtn.style.display = 'inline-block';
+    continueBtn.style.display = 'none';
+  }
+}
+
+function startGame(isNew) {
+  if (isNew) {
+    // Полный сброс
+    currentLevel = 0;
+    stats = { firstTryCorrect: 0, correctWithHint: 0, totalErrors: 0 };
+    gamePaused = false;
+  }
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('game').style.display = 'flex';
+  document.getElementById('hintBtn').classList.add('visible');
+  document.getElementById('homeBtn').classList.add('visible');
+  updateHintButton();
+
+  const music = document.getElementById('bgMusic');
+  music.volume = 0.3;
+  music.play().catch(() => {});
+
+  gameStarted = true;
+  loadLevel();
+}
+
+function continueGame() {
+  // Продолжаем с того места, где остановились
+  startGame(false);
+}
+
+function finishGame() {
+  sndFinish();
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('hintBtn').classList.remove('visible');
+  document.getElementById('homeBtn').classList.remove('visible');
+  document.getElementById('levelComplete').classList.remove('show');
+  const end = document.getElementById('endScreen');
+  end.classList.remove('hidden');
+
+  document.getElementById('resFirstTry').textContent = stats.firstTryCorrect;
+  document.getElementById('resWithHint').textContent = stats.correctWithHint;
+  document.getElementById('resErrors').textContent = stats.totalErrors;
+
+  // Создаём три золотые звезды СРАЗУ (не ждём checkImage)
+  const starsContainer = document.getElementById('finalStars');
+  starsContainer.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const img = document.createElement('img');
+    img.src = 'images/Golden Star.png';
+    img.className = 'final-star';
+    img.alt = '⭐';
+    img.style.animationDelay = (i * 0.3) + 's';
+    // Fallback если картинка не загрузится
+    img.onerror = function() {
+      const span = document.createElement('span');
+      span.className = 'final-star fallback';
+      span.textContent = '⭐';
+      span.style.animationDelay = (i * 0.3) + 's';
+      this.replaceWith(span);
+    };
+    starsContainer.appendChild(img);
+  }
+
+  let mText = '';
+  if (stats.totalErrors === 0 && stats.firstTryCorrect === 18) {
+    mText = '🌟 Великолепно! Всё с первого раза!';
+  } else if (stats.totalErrors === 0) {
+    mText = '🌟 Отлично! Без ошибок.';
+  } else {
+    mText = 'Хорошая работа! Продолжай тренироваться.';
+  }
+  document.getElementById('finalStats').innerHTML = mText;
+
+  // Сбрасываем флаг паузы — следующая игра начнётся с начала
+  gamePaused = false;
+  gameStarted = false;
+}
+
+function restartGame() {
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+  gameStarted = false;
+  gamePaused = false;
+  updateStartButtons();
+}
+
+checkImage('images/snowy_forest_silhouette.png', (ok) => {
+  if (!ok) document.getElementById('forestBg').classList.add('fallback');
+});
+
+makeSnow();
+updateStartButtons();
+</script>
+</body>
+</html>
